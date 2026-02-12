@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Email Security & Phishing Detector</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    margin:0;
+}
+
+.container{
+    background:#ffffff;
+    padding:25px;
+    border-radius:12px;
+    width:380px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+
+h2{
+    text-align:center;
+    margin-bottom:15px;
+    color:#203a43;
+}
+
+input, textarea{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+    font-size:14px;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    background:#203a43;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:15px;
+}
+
+button:hover{
+    background:#0f2027;
+}
+
+.result{
+    margin-top:15px;
+    padding:10px;
+    border-radius:6px;
+    font-size:14px;
+    font-weight:bold;
+}
+
+.safe{
+    background:#d4edda;
+    color:#155724;
+}
+
+.warning{
+    background:#f8d7da;
+    color:#721c24;
+}
+
+.score-bar{
+    height:8px;
+    border-radius:5px;
+    margin-top:10px;
+    background:#ddd;
+}
+
+.score-fill{
+    height:8px;
+    border-radius:5px;
+    width:0%;
+    transition:0.4s;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Email Security Checker</h2>
+
+<input type="email" id="email" placeholder="Enter Sender Email">
+<textarea id="message" rows="4" placeholder="Enter Email Message Content"></textarea>
+
+<button onclick="checkSecurity()">Analyze Email</button>
+
+<div class="score-bar">
+    <div id="scoreFill" class="score-fill"></div>
+</div>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+
+function checkSecurity(){
+
+    let email = document.getElementById("email").value;
+    let message = document.getElementById("message").value;
+    let result = document.getElementById("result");
+    let scoreFill = document.getElementById("scoreFill");
+
+    let score = 100;
+
+    // Email Validation
+    let emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+    if(!emailPattern.test(email)){
+        score -= 40;
+    }
+
+    // Spam Words Detection
+    let suspiciousWords = ["win","free","click here","urgent","lottery","prize","bank","verify","account suspended"];
+    let foundSuspicious = suspiciousWords.some(word =>
+        message.toLowerCase().includes(word)
+    );
+    if(foundSuspicious){
+        score -= 35;
+    }
+
+    // Suspicious Links Detection
+    let linkPattern = /(http|https):\/\/[^\s]+/g;
+    if(message.match(linkPattern)){
+        score -= 25;
+    }
+
+    if(score < 0){
+        score = 0;
+    }
+
+    // Score Display
+    scoreFill.style.width = score + "%";
+
+    if(score >= 80){
+        scoreFill.style.background = "green";
+        result.innerHTML = "✅ Email Looks Safe! Security Score: " + score + "%";
+        result.className = "result safe";
+    }
+    else{
+        scoreFill.style.background = "red";
+        result.innerHTML = "⚠ Suspicious Email Detected! Security Score: " + score + "%";
+        result.className = "result warning";
+    }
+}
+
+</script>
+
+</body>
+</html>
